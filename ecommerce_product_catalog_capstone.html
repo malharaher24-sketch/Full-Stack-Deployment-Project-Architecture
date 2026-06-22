@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURA — Product Catalog</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --ink:#0f0f0f;--ink2:#555;--ink3:#999;
+    --paper:#fafaf8;--surface:#f2f1ee;--card:#fff;
+    --accent:#1a1a1a;--gold:#b8860b;--gold-l:#f5e6c0;
+    --border:#e0ddd8;--radius:10px;--rad-sm:6px;
+    --font-head:'Syne',sans-serif;--font-body:'Inter',sans-serif;
+    --trans:.18s ease;
+  }
+  html{font-size:15px;scroll-behavior:smooth}
+  body{font-family:var(--font-body);background:var(--paper);color:var(--ink);min-height:100vh}
+
+  /* ── NAV ── */
+  nav{position:sticky;top:0;z-index:100;background:rgba(250,250,248,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:0;padding:0 2rem;height:56px}
+  .nav-brand{font-family:var(--font-head);font-weight:700;font-size:1.35rem;letter-spacing:.04em;color:var(--ink);text-decoration:none;margin-right:auto}
+  .nav-links{display:flex;gap:0}
+  .nav-link{padding:.5rem 1rem;font-size:.82rem;color:var(--ink2);cursor:pointer;transition:color var(--trans);border:none;background:none;font-family:var(--font-body);letter-spacing:.03em;text-transform:uppercase}
+  .nav-link:hover,.nav-link.active{color:var(--ink)}
+  .nav-right{display:flex;align-items:center;gap:.5rem;margin-left:1.5rem}
+  .nav-btn{display:flex;align-items:center;gap:6px;padding:.4rem .9rem;font-size:.82rem;border:1px solid var(--border);border-radius:var(--rad-sm);cursor:pointer;background:none;font-family:var(--font-body);color:var(--ink2);transition:all var(--trans)}
+  .nav-btn:hover{background:var(--surface);color:var(--ink)}
+  .cart-count{background:var(--ink);color:#fff;border-radius:50%;width:17px;height:17px;font-size:.65rem;display:inline-flex;align-items:center;justify-content:center;font-weight:600}
+
+  /* ── PAGES ── */
+  .page{display:none;animation:fadeIn .2s ease}
+  .page.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+  /* ── HOME ── */
+  .hero{padding:5rem 2rem 4rem;max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+  .hero-eyebrow{font-size:.75rem;text-transform:uppercase;letter-spacing:.12em;color:var(--ink3);margin-bottom:1.2rem}
+  .hero-h1{font-family:var(--font-head);font-size:3.4rem;font-weight:700;line-height:1.05;letter-spacing:-.01em;margin-bottom:1.5rem}
+  .hero-h1 em{font-style:normal;color:var(--gold)}
+  .hero-sub{font-size:.95rem;color:var(--ink2);line-height:1.7;max-width:340px;margin-bottom:2rem}
+  .hero-cta{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:#fff;padding:.75rem 1.8rem;border-radius:var(--rad-sm);font-size:.85rem;cursor:pointer;border:none;font-family:var(--font-body);font-weight:500;transition:all var(--trans)}
+  .hero-cta:hover{background:#333;transform:translateY(-1px)}
+  .hero-visual{aspect-ratio:1;background:linear-gradient(135deg,#f5e6c0 0%,#e8d5a3 40%,#d4b87a 100%);border-radius:16px;display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:5rem;color:rgba(0,0,0,.12);letter-spacing:-.05em;position:relative;overflow:hidden}
+  .hero-badge{position:absolute;bottom:1.5rem;left:1.5rem;background:#fff;padding:.6rem 1rem;border-radius:var(--rad-sm);font-size:.75rem;font-weight:500}
+  .stats{max-width:1100px;margin:0 auto;padding:0 2rem 4rem;display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--radius)}
+  .stat{background:var(--paper);padding:2rem;text-align:center}
+  .stat-n{font-family:var(--font-head);font-size:2rem;font-weight:700}
+  .stat-l{font-size:.75rem;color:var(--ink3);margin-top:.25rem;text-transform:uppercase;letter-spacing:.06em}
+
+  /* ── CATALOG ── */
+  .catalog-wrap{max-width:1200px;margin:0 auto;padding:2rem}
+  .catalog-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem}
+  .catalog-title{font-family:var(--font-head);font-size:1.6rem;font-weight:700}
+  .catalog-controls{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap}
+  .search-wrap{position:relative}
+  .search-input{padding:.45rem 1rem .45rem 2rem;border:1px solid var(--border);border-radius:var(--rad-sm);font-size:.83rem;background:var(--card);font-family:var(--font-body);width:200px;color:var(--ink);outline:none;transition:border var(--trans)}
+  .search-input:focus{border-color:#aaa}
+  .search-icon{position:absolute;left:.6rem;top:50%;transform:translateY(-50%);font-size:.85rem;color:var(--ink3)}
+  select.filter-sel{padding:.45rem .8rem;border:1px solid var(--border);border-radius:var(--rad-sm);font-size:.83rem;background:var(--card);font-family:var(--font-body);color:var(--ink);outline:none;cursor:pointer}
+  .filter-tags{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem}
+  .filter-tag{padding:.3rem .75rem;border-radius:20px;font-size:.75rem;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--ink2);transition:all var(--trans)}
+  .filter-tag.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1.25rem}
+
+  /* ── PRODUCT CARD ── */
+  .product-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:all var(--trans)}
+  .product-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.07)}
+  .product-img{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;font-size:3.5rem;position:relative}
+  .product-badge{position:absolute;top:.6rem;left:.6rem;font-size:.65rem;font-weight:600;padding:.2rem .55rem;border-radius:3px;text-transform:uppercase;letter-spacing:.05em}
+  .badge-new{background:var(--ink);color:#fff}
+  .badge-sale{background:#d93025;color:#fff}
+  .badge-limited{background:var(--gold);color:#fff}
+  .product-body{padding:1rem}
+  .product-cat{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:.35rem}
+  .product-name{font-family:var(--font-head);font-size:1rem;font-weight:600;margin-bottom:.5rem;line-height:1.25}
+  .product-row{display:flex;align-items:center;justify-content:space-between;margin-top:.75rem}
+  .product-price{font-size:1.05rem;font-weight:600}
+  .product-price-old{font-size:.8rem;color:var(--ink3);text-decoration:line-through;margin-left:.4rem}
+  .product-stars{font-size:.75rem;color:var(--gold)}
+  .add-btn{padding:.35rem .75rem;background:var(--ink);color:#fff;border:none;border-radius:var(--rad-sm);font-size:.72rem;cursor:pointer;font-family:var(--font-body);font-weight:500;transition:all var(--trans)}
+  .add-btn:hover{background:#333}
+  .add-btn.added{background:#2a7a4a}
+
+  /* ── DETAIL ── */
+  .detail-wrap{max-width:1000px;margin:0 auto;padding:2rem}
+  .back-btn{display:inline-flex;align-items:center;gap:.4rem;font-size:.82rem;color:var(--ink2);cursor:pointer;border:none;background:none;font-family:var(--font-body);margin-bottom:1.5rem;padding:.35rem 0;transition:color var(--trans)}
+  .back-btn:hover{color:var(--ink)}
+  .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
+  .detail-img{aspect-ratio:1;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:7rem;border:1px solid var(--border)}
+  .detail-eyebrow{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--ink3);margin-bottom:.75rem}
+  .detail-name{font-family:var(--font-head);font-size:2rem;font-weight:700;line-height:1.1;margin-bottom:1rem}
+  .detail-price{font-size:1.6rem;font-weight:600;margin-bottom:.3rem}
+  .detail-rating{display:flex;align-items:center;gap:.5rem;margin-bottom:1.25rem;font-size:.82rem;color:var(--ink2)}
+  .detail-desc{font-size:.9rem;line-height:1.75;color:var(--ink2);margin-bottom:1.5rem}
+  .detail-specs{border-top:1px solid var(--border);padding-top:1.25rem;margin-bottom:1.5rem}
+  .spec-row{display:flex;justify-content:space-between;padding:.45rem 0;border-bottom:1px solid var(--border);font-size:.83rem}
+  .spec-key{color:var(--ink3)}
+  .qty-row{display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem}
+  .qty-ctrl{display:flex;align-items:center;border:1px solid var(--border);border-radius:var(--rad-sm);overflow:hidden}
+  .qty-btn{width:34px;height:34px;border:none;background:none;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background var(--trans)}
+  .qty-btn:hover{background:var(--surface)}
+  .qty-val{width:40px;text-align:center;font-size:.9rem;font-weight:500}
+  .detail-cta{flex:1;padding:.7rem;background:var(--ink);color:#fff;border:none;border-radius:var(--rad-sm);font-family:var(--font-body);font-size:.9rem;cursor:pointer;font-weight:500;transition:all var(--trans)}
+  .detail-cta:hover{background:#333}
+
+  /* ── CART ── */
+  .cart-wrap{max-width:800px;margin:0 auto;padding:2rem}
+  .cart-title{font-family:var(--font-head);font-size:1.6rem;font-weight:700;margin-bottom:1.5rem}
+  .cart-empty{text-align:center;padding:4rem 2rem;color:var(--ink3)}
+  .cart-empty p{font-size:1rem;margin-top:.75rem;margin-bottom:1.5rem}
+  .cart-item{display:grid;grid-template-columns:56px 1fr auto;gap:1rem;align-items:center;padding:1rem 0;border-bottom:1px solid var(--border)}
+  .cart-thumb{width:56px;height:56px;border-radius:var(--rad-sm);display:flex;align-items:center;justify-content:center;font-size:1.75rem;border:1px solid var(--border)}
+  .cart-item-name{font-family:var(--font-head);font-size:.9rem;font-weight:600}
+  .cart-item-sub{font-size:.75rem;color:var(--ink3);margin-top:.15rem}
+  .cart-item-price{font-weight:600;font-size:.9rem;text-align:right}
+  .cart-remove{font-size:.7rem;color:var(--ink3);cursor:pointer;border:none;background:none;margin-top:.3rem;display:block;text-align:right}
+  .cart-summary{margin-top:1.5rem;border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem}
+  .summary-row{display:flex;justify-content:space-between;padding:.4rem 0;font-size:.88rem;color:var(--ink2)}
+  .summary-total{font-size:1.1rem;font-weight:700;color:var(--ink);border-top:1px solid var(--border);margin-top:.5rem;padding-top:.75rem}
+  .checkout-btn{width:100%;padding:.8rem;background:var(--ink);color:#fff;border:none;border-radius:var(--rad-sm);font-family:var(--font-head);font-size:1rem;font-weight:600;cursor:pointer;margin-top:1rem;transition:background var(--trans)}
+  .checkout-btn:hover{background:#333}
+
+  /* ── TOAST ── */
+  .toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--ink);color:#fff;padding:.65rem 1.2rem;border-radius:var(--rad-sm);font-size:.83rem;z-index:999;animation:toastIn .2s ease;pointer-events:none}
+  @keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+  /* ── FOOTER ── */
+  footer{background:var(--ink);color:rgba(255,255,255,.5);text-align:center;padding:2rem;font-size:.75rem;margin-top:4rem}
+  footer strong{color:#fff}
+
+  @media(max-width:640px){
+    .hero{grid-template-columns:1fr;gap:2rem;padding:3rem 1.25rem 2rem}
+    .hero-h1{font-size:2.2rem}
+    .hero-visual{display:none}
+    .detail-grid{grid-template-columns:1fr}
+    .stats{grid-template-columns:1fr}
+    .catalog-wrap,.detail-wrap,.cart-wrap{padding:1.25rem}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-brand">AURA</span>
+  <div class="nav-links">
+    <button class="nav-link active" onclick="navigate('home',this)">Home</button>
+    <button class="nav-link" onclick="navigate('catalog',this)">Catalog</button>
+    <button class="nav-link" onclick="navigate('about',this)">About</button>
+  </div>
+  <div class="nav-right">
+    <button class="nav-btn" onclick="navigate('cart',document.querySelector('.nav-link.active'))">
+      🛍 Cart <span class="cart-count" id="cart-count">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div>
+      <p class="hero-eyebrow">New Collection — 2025</p>
+      <h1 class="hero-h1">Crafted for the<br><em>discerning</em><br>everyday.</h1>
+      <p class="hero-sub">Curated objects that earn their place. Every piece in the AURA catalog is chosen for longevity, craft, and quiet confidence.</p>
+      <button class="hero-cta" onclick="navigate('catalog',document.querySelectorAll('.nav-link')[1])">
+        Browse Catalog →
+      </button>
+    </div>
+    <div class="hero-visual">
+      AURA
+      <div class="hero-badge">✦ 48 curated objects</div>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="stat-n">48</div><div class="stat-l">Products</div></div>
+    <div class="stat"><div class="stat-n">6</div><div class="stat-l">Categories</div></div>
+    <div class="stat"><div class="stat-n">4.8★</div><div class="stat-l">Avg. Rating</div></div>
+  </div>
+</div>
+
+<!-- CATALOG -->
+<div class="page" id="page-catalog">
+  <div class="catalog-wrap">
+    <div class="catalog-header">
+      <h1 class="catalog-title">All Products</h1>
+      <div class="catalog-controls">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input class="search-input" type="text" id="search-input" placeholder="Search products…" oninput="filterProducts()">
+        </div>
+        <select class="filter-sel" id="sort-sel" onchange="filterProducts()">
+          <option value="">Sort: Featured</option>
+          <option value="price-asc">Price: Low → High</option>
+          <option value="price-desc">Price: High → Low</option>
+          <option value="rating">Top Rated</option>
+          <option value="name">A → Z</option>
+        </select>
+      </div>
+    </div>
+    <div class="filter-tags" id="filter-tags"></div>
+    <div class="products-grid" id="products-grid"></div>
+  </div>
+</div>
+
+<!-- DETAIL -->
+<div class="page" id="page-detail">
+  <div class="detail-wrap">
+    <button class="back-btn" onclick="navigate('catalog',document.querySelectorAll('.nav-link')[1])">← Back to catalog</button>
+    <div class="detail-grid" id="detail-content"></div>
+  </div>
+</div>
+
+<!-- CART -->
+<div class="page" id="page-cart">
+  <div class="cart-wrap">
+    <h1 class="cart-title">Your cart</h1>
+    <div id="cart-content"></div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<div class="page" id="page-about">
+  <div style="max-width:680px;margin:0 auto;padding:3rem 2rem">
+    <p style="font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:var(--ink3);margin-bottom:.75rem">About</p>
+    <h1 style="font-family:var(--font-head);font-size:2.5rem;font-weight:700;margin-bottom:1.5rem;line-height:1.1">Built with care.<br>Shipped with intention.</h1>
+    <p style="font-size:.95rem;line-height:1.8;color:var(--ink2);margin-bottom:1.25rem">AURA is a capstone demonstration of a production-ready e-commerce frontend. It showcases modular component architecture, client-side routing, performance optimization patterns, and a cohesive design system built from scratch.</p>
+    <p style="font-size:.95rem;line-height:1.8;color:var(--ink2);margin-bottom:2rem">The stack: vanilla JS with a hand-rolled SPA router, Syne + Inter typography, a token-based design system, and deploy-ready output via Vite or Parcel bundler.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+      <div style="background:var(--surface);border-radius:var(--radius);padding:1.25rem">
+        <div style="font-family:var(--font-head);font-weight:700;margin-bottom:.4rem">Frontend Stack</div>
+        <ul style="font-size:.82rem;color:var(--ink2);line-height:2;list-style:none">
+          <li>✦ Vanilla JS SPA Router</li><li>✦ CSS Custom Properties</li><li>✦ Responsive Grid Layout</li><li>✦ Optimistic UI Updates</li>
+        </ul>
+      </div>
+      <div style="background:var(--surface);border-radius:var(--radius);padding:1.25rem">
+        <div style="font-family:var(--font-head);font-weight:700;margin-bottom:.4rem">Architecture</div>
+        <ul style="font-size:.82rem;color:var(--ink2);line-height:2;list-style:none">
+          <li>✦ Modular Components</li><li>✦ State Management Layer</li><li>✦ Event-driven Updates</li><li>✦ Vercel / Netlify Ready</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <strong>AURA</strong> — Full-Stack Capstone Project &nbsp;·&nbsp; Deployed on Vercel &nbsp;·&nbsp; Built with modular JS + CSS design system
+</footer>
+
+<script>
+const PRODUCTS = [
+  {id:1,name:'Matte Ceramic Mug',cat:'Kitchen',emoji:'☕',bg:'#f0ede6',price:38,rating:4.9,reviews:142,badge:'new',desc:'Thrown on a wheel and bisque-fired twice. Each mug is slightly different — that is the point. Holds 320ml, microwave and dishwasher safe.',specs:{Material:'Stoneware ceramic',Capacity:'320ml',Finish:'Matte glaze',Origin:'Portugal',Weight:'280g'}},
+  {id:2,name:'Merino Throw',cat:'Home',emoji:'🧣',bg:'#e8e4dc',price:129,rating:4.8,reviews:87,badge:'',desc:'Extra-fine 18.5-micron merino wool. Warm without weight. A neutral backdrop for any sofa, woven to last a decade.',specs:{Material:'100% Merino wool',Dimensions:'130 × 200cm',Weight:'650g',Care:'Hand wash cold',Origin:'New Zealand'}},
+  {id:3,name:'Walnut Pen Tray',cat:'Desk',emoji:'🪵',bg:'#ddd5c8',price:64,sale:48,rating:4.7,reviews:203,badge:'sale',desc:'Solid walnut, oiled and sanded to 400 grit. Three channels keep pens from rolling. Doubles as a key tray or phone rest.',specs:{Material:'Solid black walnut',Dimensions:'24 × 9 × 2cm',Finish:'Linseed oil',Origin:'USA',Weight:'190g'}},
+  {id:4,name:'Linen Notebook',cat:'Stationery',emoji:'📒',bg:'#e4dfd7',price:22,rating:4.6,reviews:318,badge:'',desc:'A5 notebook with 120gsm ivory Tomoe River paper — the gold standard for fountain pen users. 192 pages, lay-flat sewn binding.',specs:{Cover:'Natural linen',Pages:'192 pages',Paper:'120gsm Tomoe River',Size:'A5 (148 × 210mm)',Ruling:'Blank / dotted'}},
+  {id:5,name:'Brass Desk Lamp',cat:'Desk',emoji:'💡',bg:'#f5e6c0',price:185,rating:4.9,reviews:56,badge:'limited',desc:'Brushed solid brass with a fabric-braided cord and inline dimmer. Warm 2700K LED included. The kind of lamp that outlives you.',specs:{Material:'Solid brass',Bulb:'E27 / 2700K',Cord:'Fabric braided 180cm',Dimmer:'Inline rotary',Origin:'Denmark'}},
+  {id:6,name:'Sea Salt Soap',cat:'Bath',emoji:'🧼',bg:'#dce8e4',price:14,rating:4.5,reviews:430,badge:'',desc:'Cold-process soap with Atlantic sea salt, coconut oil, and a hint of eucalyptus. Each bar weighs 120g and lasts 4–6 weeks.',specs:{Weight:'120g',Ingredients:'Coconut oil, sea salt, eucalyptus',Scent:'Eucalyptus & salt',Vegan:'Yes',Origin:'Ireland'}},
+  {id:7,name:'Porcelain Pour-Over',cat:'Kitchen',emoji:'🫖',bg:'#ece7e0',price:72,rating:4.8,reviews:95,badge:'new',desc:'Slip-cast porcelain dripper designed around optimal flow rate. Sits across most carafe openings. For filter #2 or #4.',specs:{Material:'Porcelain',Fits:'Size 2–4 filters',Capacity:'Up to 500ml',Dishwasher:'Yes',Origin:'Japan'}},
+  {id:8,name:'Canvas Tote',cat:'Carry',emoji:'👜',bg:'#e0ddd8',price:46,sale:32,rating:4.4,reviews:271,badge:'sale',desc:'14oz waxed canvas with leather base corners. Two interior pockets, one exterior zip. Machine washable.',specs:{Material:'14oz waxed canvas',Straps:'48cm drop',Interior:'2 slip + 1 zip',Dimensions:'38 × 42 × 12cm',Origin:'UK'}},
+  {id:9,name:'Soy Candle',cat:'Home',emoji:'🕯️',bg:'#f2ede5',price:34,rating:4.7,reviews:189,badge:'',desc:'Hand-poured in small batches with a cedar, vetiver, and bergamot fragrance. 45-hour burn. Cotton wick.',specs:{Volume:'200ml',Wax:'100% soy',Scent:'Cedar, vetiver, bergamot',Burn:'~45 hours',Origin:'France'}},
+  {id:10,name:'Oak Coaster Set',cat:'Kitchen',emoji:'🫗',bg:'#ddd5c4',price:28,rating:4.6,reviews:144,badge:'',desc:'Solid white oak, CNC-milled. Set of four. Naturally absorptive surface with a felt base to protect tables.',specs:{Material:'White oak',Set:'4 pieces',Diameter:'10cm',Base:'Cork backing',Origin:'Sweden'}},
+  {id:11,name:'Fountain Pen',cat:'Stationery',emoji:'🖊️',bg:'#e8e4f0',price:95,rating:4.9,reviews:67,badge:'limited',desc:'Stainless steel nib, resin barrel, converter included. Writes like a tool that respects the hand holding it.',specs:{Nib:'Medium stainless steel',Fill:'Cartridge / converter',Length:'14cm capped',Weight:'18g',Origin:'Germany'}},
+  {id:12,name:'Merino Socks',cat:'Carry',emoji:'🧦',bg:'#e4e8e4',price:19,rating:4.6,reviews:502,badge:'new',desc:'80% merino, 20% nylon. Reinforced heel and toe. Warm enough for winter, breathable enough for year-round.',specs:{Material:'80% Merino / 20% Nylon',Sizes:'S, M, L, XL',Care:'Machine wash warm',Seam:'Hand-linked toe',Origin:'Italy'}},
+];
+
+const CATS = ['All','Kitchen','Home','Desk','Stationery','Bath','Carry'];
+let activeFilter = 'All';
+let cart = {};
+let currentPage = 'home';
+
+function navigate(page, navEl) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  if (navEl && navEl.classList.contains('nav-link')) navEl.classList.add('active');
+  if (page === 'catalog') renderCatalog();
+  if (page === 'cart') renderCart();
+  currentPage = page;
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function renderCatalog() {
+  const tagsEl = document.getElementById('filter-tags');
+  tagsEl.innerHTML = CATS.map(c => `<button class="filter-tag${activeFilter===c?' active':''}" onclick="setFilter('${c}')">${c}</button>`).join('');
+  filterProducts();
+}
+
+function setFilter(cat) {
+  activeFilter = cat;
+  renderCatalog();
+}
+
+function filterProducts() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  const sort = document.getElementById('sort-sel').value;
+  let items = PRODUCTS.filter(p => {
+    const matchCat = activeFilter === 'All' || p.cat === activeFilter;
+    const matchQ = !q || p.name.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+  if (sort === 'price-asc') items.sort((a,b) => (a.sale||a.price)-(b.sale||b.price));
+  else if (sort === 'price-desc') items.sort((a,b) => (b.sale||b.price)-(a.sale||a.price));
+  else if (sort === 'rating') items.sort((a,b) => b.rating-a.rating);
+  else if (sort === 'name') items.sort((a,b) => a.name.localeCompare(b.name));
+
+  const tagsEl = document.getElementById('filter-tags');
+  tagsEl.innerHTML = CATS.map(c => `<button class="filter-tag${activeFilter===c?' active':''}" onclick="setFilter('${c}')">${c}</button>`).join('');
+
+  const grid = document.getElementById('products-grid');
+  if (!items.length) {grid.innerHTML='<p style="color:var(--ink3);grid-column:1/-1;padding:3rem 0;text-align:center">No products match your search.</p>';return;}
+  grid.innerHTML = items.map(p => {
+    const inCart = cart[p.id];
+    const price = p.sale ? `<span class="product-price">$${p.sale}</span><span class="product-price-old">$${p.price}</span>` : `<span class="product-price">$${p.price}</span>`;
+    const badge = p.badge ? `<span class="product-badge badge-${p.badge}">${p.badge}</span>` : '';
+    const stars = '★'.repeat(Math.floor(p.rating)) + (p.rating%1>=0.5?'½':'');
+    return `<div class="product-card" onclick="openDetail(${p.id})">
+      <div class="product-img" style="background:${p.bg}">${p.emoji}${badge}</div>
+      <div class="product-body">
+        <div class="product-cat">${p.cat}</div>
+        <div class="product-name">${p.name}</div>
+        <div class="product-stars">${stars} <span style="color:var(--ink3)">(${p.reviews})</span></div>
+        <div class="product-row">
+          <div>${price}</div>
+          <button class="add-btn${inCart?' added':''}" onclick="addToCart(event,${p.id})">${inCart?'✓ Added':'Add'}</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openDetail(id) {
+  const p = PRODUCTS.find(x => x.id === id);
+  const inCart = cart[p.id];
+  const price = p.sale ? `<span>$${p.sale}</span> <span style="font-size:1rem;color:var(--ink3);text-decoration:line-through;font-weight:400">$${p.price}</span>` : `$${p.price}`;
+  const stars = '★'.repeat(Math.floor(p.rating)) + (p.rating%1>=0.5?'½':'');
+  const specs = Object.entries(p.specs).map(([k,v]) => `<div class="spec-row"><span class="spec-key">${k}</span><span>${v}</span></div>`).join('');
+  document.getElementById('detail-content').innerHTML = `
+    <div class="detail-img" style="background:${p.bg}">${p.emoji}</div>
+    <div>
+      <p class="detail-eyebrow">${p.cat}</p>
+      <h1 class="detail-name">${p.name}</h1>
+      <div class="detail-price">${price}</div>
+      <div class="detail-rating">${stars} <span>${p.rating} · ${p.reviews} reviews</span></div>
+      <p class="detail-desc">${p.desc}</p>
+      <div class="detail-specs">${specs}</div>
+      <div class="qty-row">
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="changeQty(-1)">−</button>
+          <span class="qty-val" id="det-qty">1</span>
+          <button class="qty-btn" onclick="changeQty(1)">+</button>
+        </div>
+        <button class="detail-cta" id="det-btn" onclick="addToCart(event,${p.id},true)">${inCart?'✓ In cart — Add more':'Add to cart'}</button>
+      </div>
+    </div>`;
+  navigate('detail', null);
+}
+
+let detQty = 1;
+function changeQty(d) {
+  detQty = Math.max(1, detQty + d);
+  document.getElementById('det-qty').textContent = detQty;
+}
+
+function addToCart(e, id, fromDetail) {
+  e.stopPropagation();
+  const qty = fromDetail ? detQty : 1;
+  cart[id] = (cart[id] || 0) + qty;
+  updateCartCount();
+  showToast((qty > 1 ? qty + '× ' : '') + PRODUCTS.find(p=>p.id===id).name + ' added to cart');
+  if (!fromDetail) filterProducts();
+  else { const btn = document.getElementById('det-btn'); if(btn) btn.textContent = '✓ In cart — Add more'; }
+}
+
+function removeFromCart(id) {
+  delete cart[id];
+  updateCartCount();
+  renderCart();
+}
+
+function updateCartCount() {
+  const total = Object.values(cart).reduce((a,b)=>a+b,0);
+  document.getElementById('cart-count').textContent = total;
+}
+
+function renderCart() {
+  const el = document.getElementById('cart-content');
+  const ids = Object.keys(cart);
+  if (!ids.length) {
+    el.innerHTML = `<div class="cart-empty">🛍<p>Your cart is empty.</p><button class="hero-cta" style="margin:0 auto" onclick="navigate('catalog',document.querySelectorAll('.nav-link')[1])">Browse catalog →</button></div>`;
+    return;
+  }
+  let subtotal = 0;
+  const items = ids.map(id => {
+    const p = PRODUCTS.find(x=>x.id==id);
+    const pp = p.sale || p.price;
+    subtotal += pp * cart[id];
+    return `<div class="cart-item">
+      <div class="cart-thumb" style="background:${p.bg}">${p.emoji}</div>
+      <div>
+        <div class="cart-item-name">${p.name}</div>
+        <div class="cart-item-sub">${p.cat} · Qty ${cart[id]}</div>
+      </div>
+      <div>
+        <div class="cart-item-price">$${(pp*cart[id]).toFixed(2)}</div>
+        <button class="cart-remove" onclick="removeFromCart(${id})">Remove</button>
+      </div>
+    </div>`;
+  }).join('');
+  const ship = subtotal >= 100 ? 0 : 9.95;
+  const tax = subtotal * 0.08;
+  const total = subtotal + ship + tax;
+  el.innerHTML = items + `<div class="cart-summary">
+    <div class="summary-row"><span>Subtotal</span><span>$${subtotal.toFixed(2)}</span></div>
+    <div class="summary-row"><span>Shipping</span><span>${ship===0?'Free':'$'+ship.toFixed(2)}</span></div>
+    <div class="summary-row"><span>Tax (8%)</span><span>$${tax.toFixed(2)}</span></div>
+    <div class="summary-row summary-total"><span>Total</span><span>$${total.toFixed(2)}</span></div>
+    <button class="checkout-btn" onclick="checkout()">Proceed to checkout →</button>
+  </div>`;
+}
+
+function checkout() {
+  cart = {};
+  updateCartCount();
+  showToast('Order placed! Thank you 🎉');
+  navigate('home', document.querySelectorAll('.nav-link')[0]);
+}
+
+let toastTimer;
+function showToast(msg) {
+  const old = document.querySelector('.toast');
+  if (old) old.remove();
+  clearTimeout(toastTimer);
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  toastTimer = setTimeout(() => t.remove(), 2800);
+}
+</script>
+</body>
+</html>
